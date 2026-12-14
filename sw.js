@@ -1,12 +1,12 @@
 /* Keeps the app itself (pages, dictionary, speech engine code) on the phone so it opens
    without internet. The 1.26 GB sound model is stored separately by engine.js. */
-const SHELL = "accent-coach-shell-v2";
+const SHELL = "accent-coach-shell-v3";
 const ORT = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/";
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(SHELL).then(c => c.addAll([
     "./", "index.html", "engine.js", "cmu.json", "refpitch.json", "vocab.json", "manifest.webmanifest",
-    "icon-180.png", "icon-192.png", "icon-512.png"
+    "icon-180.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png"
   ])).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => e.waitUntil(
