@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Accent Coach</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1c3ff0">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Accent Coach">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#f3f4f8,#0b0d18);--card:light-dark(#fff,#151827);--ink:light-dark(#121420,#eef0fa);
+  --muted:light-dark(#5d6275,#9aa0b8);--line:light-dark(#e3e5ee,#262a3e);
+  --accent:light-dark(#1c3ff0,#7f95ff);--accent-ink:light-dark(#fff,#0b0d18);--soft:light-dark(#e8ecff,#1a2142);
+  --band:light-dark(#1c3ff0,#141a3d);--you:light-dark(#e2621b,#ff9a5c);
+  --good:light-dark(#18864b,#5fd394);--good-soft:light-dark(#e1f4e9,#13281d);
+  --mid:light-dark(#b07800,#f0c04f);--mid-soft:light-dark(#fbf0d6,#2b2412);
+  --bad:light-dark(#c8392b,#ff8a7a);--bad-soft:light-dark(#fbe3df,#341a17);
+  --skin:light-dark(#f3d9c6,#3a2f2a);--skin-line:light-dark(#b58f78,#8a6e60);
+  --tongue:light-dark(#e0607a,#d8566f);--lip:light-dark(#d47f78,#a85a55);--tooth:light-dark(#fff,#e9e6dc);
+}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",Inter,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit}
+.ipa{font-family:"Segoe UI","Charis SIL","Doulos SIL",sans-serif}
+.top{background:var(--band);color:#fff;padding:calc(18px + env(safe-area-inset-top)) max(4vw,16px,env(safe-area-inset-right)) 54px max(4vw,16px,env(safe-area-inset-left))}
+.wrap{padding-bottom:calc(56px + env(safe-area-inset-bottom))!important}
+.top .in{max-width:820px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+h1{font:700 24px/1.1 "Segoe UI",sans-serif;margin:0}
+h1 small{display:block;font-weight:400;font-size:13px;opacity:.85;margin-top:3px}
+.tabs{display:flex;gap:4px;background:rgba(255,255,255,.14);border-radius:999px;padding:4px}
+.tabs button{border:0;background:none;color:#fff;font-weight:600;font-size:14px;padding:8px 14px;border-radius:999px;cursor:pointer;min-height:38px}
+.tabs button.on{background:#fff;color:#1c3ff0}
+.wrap{max-width:820px;margin:-38px auto 0;padding:0 14px 56px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.stack>*+*{margin-top:14px}
+.banner{font-size:14px;padding:12px 14px;border-radius:12px;background:var(--mid-soft);border:1px solid var(--line)}
+.strip{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center}
+.ring{--p:0;width:58px;height:58px;border-radius:50%;background:conic-gradient(var(--accent) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center}
+.ring b{width:46px;height:46px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:15px}
+.strip .t{font-weight:600}.strip .s{font-size:13px;color:var(--muted)}
+.streak{text-align:center;font:700 26px/1 "Segoe UI"}.streak span{display:block;font-weight:400;font-size:12px;color:var(--muted);margin-top:3px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0;scrollbar-width:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:500;font-size:14px;padding:8px 13px;border-radius:999px;cursor:pointer;min-height:40px}
+.chip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.meta{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted);gap:10px}
+.dots{display:flex;gap:4px;flex-wrap:wrap}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--line);display:block}
+.dots i.g{background:var(--good)}.dots i.m{background:var(--mid)}.dots i.b{background:var(--bad)}.dots i.cur{outline:2px solid var(--accent);outline-offset:1px}
+.target{font:600 clamp(40px,9vw,60px)/1.05 "Segoe UI",sans-serif;text-align:center;margin:16px 0 6px;letter-spacing:-.02em;word-break:break-word;text-wrap:balance}
+.target.phrase{font-size:clamp(24px,5vw,34px);line-height:1.25}
+.words{display:flex;justify-content:center;flex-wrap:wrap;gap:14px 18px;margin-top:12px}
+.word{text-align:center}
+.word .wl{font-size:13px;color:var(--muted);margin-bottom:4px}
+.word .wl b{font-weight:700;margin-left:4px}
+.ph{display:flex;gap:4px;justify-content:center}
+.wsay{border:0;background:none;color:inherit;font:inherit;cursor:pointer;padding:2px 6px;border-radius:8px;display:inline-flex;align-items:center;gap:4px;min-height:32px}
+.wsay:hover,.wsay:focus-visible{background:var(--soft)}
+.wsay svg{opacity:.7}
+.fixwords{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:14px}
+.fixwords .fw{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.fixwords .fwi{display:inline-flex;gap:4px}
+.seg{border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:5px 7px 4px;cursor:pointer;text-align:center;min-width:38px;min-height:44px;color:var(--ink)}
+.seg b{display:block;font-size:19px;line-height:1.15;font-weight:600}
+.seg small{display:block;font-size:11px;color:var(--muted);line-height:1.2}
+.seg.stress{border-top-width:4px}
+.seg.sel{box-shadow:0 0 0 3px var(--soft)}
+.seg.good{background:var(--good-soft);border-color:var(--good)}.seg.good b{color:var(--good)}
+.seg.mid{background:var(--mid-soft);border-color:var(--mid)}.seg.mid b{color:var(--mid)}
+.seg.bad{background:var(--bad-soft);border-color:var(--bad)}.seg.bad b{color:var(--bad)}
+.seg small.you{color:var(--you);font-weight:700}
+.legend{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.actions{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:20px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:500;font-size:14px;padding:10px 15px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;min-height:44px}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn:focus-visible,.chip:focus-visible,.seg:focus-visible,.mic:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.mic{width:84px;height:84px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-ink);cursor:pointer;display:grid;place-items:center;margin:0 6px;position:relative}
+.mic:disabled{opacity:.4;cursor:default}
+.mic.live{background:var(--bad)}
+.mic .lvl{position:absolute;inset:-6px;border-radius:50%;border:4px solid var(--bad);opacity:.35;transform:scale(var(--l,1));transition:transform .08s}
+.live-text{text-align:center;min-height:24px;color:var(--muted);font-size:14px;margin-top:10px}
+.result{border-radius:16px;padding:16px;margin-top:18px;border:1px solid var(--line)}
+.result.good{background:var(--good-soft)}.result.mid{background:var(--mid-soft)}.result.bad{background:var(--bad-soft)}
+.rhead{display:flex;align-items:center;gap:14px}
+.score{--p:0;width:76px;height:76px;flex:none;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c) calc(var(--p)*1%),color-mix(in srgb,var(--c) 18%,transparent) 0)}
+.score b{width:62px;height:62px;border-radius:50%;background:var(--card);display:grid;place-items:center;font:700 24px "Segoe UI";color:var(--c)}
+.good .score{--c:var(--good)}.mid .score{--c:var(--mid)}.bad .score{--c:var(--bad)}
+.verdict{font-weight:700;font-size:18px}
+.cmp{font-size:14px;color:var(--muted);margin-top:2px}
+.cmp .ipa{color:var(--ink)}
+.issues{margin:14px 0 0;padding:0;list-style:none}
+.issues li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;font-size:15px}
+.issues li b.ipa{font-size:17px}
+.mouths{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin-top:14px}
+.mouth{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px 12px}
+.mouth .lbl{font-weight:600;font-size:13px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.mouth .lbl em{font-style:normal;font-weight:700;font-size:12px;padding:2px 8px;border-radius:999px}
+.mouth .lbl em.you{background:var(--bad-soft);color:var(--bad)}.mouth .lbl em.do{background:var(--good-soft);color:var(--good)}
+.mouth svg{width:100%;max-width:250px;height:auto;display:block;margin:4px auto}
+.mouth p{margin:4px 0 0;font-size:14px}.mouth .v{font-size:13px;color:var(--muted)}
+.pitch{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:14px}
+.pitch h4{margin:0 0 4px;font-size:14px}
+.pitch .k{font-size:12px;color:var(--muted);display:flex;gap:14px}
+.pitch .k i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:3px;margin-right:4px}
+.row{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.summary{text-align:center}.summary .big{font:700 64px/1 "Segoe UI"}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.stat .v{font:700 clamp(22px,5vw,28px)/1.1 "Segoe UI"}.stat .l{font-size:13px;color:var(--muted)}.stat .d{font-size:13px;font-weight:600}
+.up{color:var(--good)}.down{color:var(--bad)}
+h3{font-size:17px;margin:0 0 10px}
+.bars .b{display:grid;grid-template-columns:minmax(0,130px) 1fr 38px;gap:10px;align-items:center;font-size:14px;margin:8px 0}
+.bars .track{height:10px;background:var(--line);border-radius:5px;overflow:hidden}.bars .fill{height:100%;border-radius:5px}
+.bars .n{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+.trouble{display:flex;flex-wrap:wrap;gap:6px}
+.trouble button{font-size:14px;padding:5px 11px;border-radius:999px;background:var(--bad-soft);border:1px solid var(--line);color:var(--ink);cursor:pointer;min-height:36px}
+.muted{color:var(--muted);font-size:14px}
+.lesson{display:grid;grid-template-columns:minmax(0,200px) 1fr;gap:16px;align-items:center}
+.lesson h4{font-size:19px;margin:0 0 4px}.lesson p{margin:4px 0;font-size:15px}
+.mastery{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:8px 0 2px}.mastery i{display:block;height:100%;background:var(--accent)}
+.custom{display:flex;gap:8px;flex-wrap:wrap}
+.custom input{flex:1 1 220px;font-size:16px;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:46px}
+details summary{cursor:pointer;color:var(--muted);font-size:14px}
+.micbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px}
+.micbar label{font-weight:600;font-size:14px}
+.micbar select{flex:1 1 220px;font-size:15px;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:42px}
+.meter{flex:0 0 90px;height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--good);transition:width .08s}
+.hidden{display:none!important}
+svg .tg{transition:d .6s ease}
+@media(max-width:600px){.lesson{grid-template-columns:1fr}.strip{grid-template-columns:auto 1fr}.strip .streak{grid-column:1/-1}.grid{gap:6px}.stat{padding:10px}}
+@media (prefers-reduced-motion:reduce){svg .tg{transition:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <h1>Accent Coach<small>American English, scored on the sounds you actually make</small></h1>
+  <nav class="tabs"><button data-tab="practice" class="on">Practice</button><button data-tab="sounds">Lessons</button><button data-tab="progress">Progress</button></nav>
+</div></header>
+<div class="wrap">
+  <div id="banner" class="banner hidden" style="margin-bottom:12px"></div>
+  <section id="setup" class="card hidden" style="margin-bottom:14px">
+    <h3 style="margin-bottom:6px">One-time setup: download the sound model</h3>
+    <p style="margin:0 0 8px">Accent Coach listens with a full-accuracy speech model that runs on your phone. It's <b>1.26 GB</b>, downloaded once and kept on the phone. After that, practice works without internet and your voice never leaves the phone.</p>
+    <p class="muted" style="margin:0 0 12px">Use Wi-Fi and keep this screen open. If the download stops, tap Resume: it carries on where it left off.</p>
+    <div class="mastery" style="height:12px;border-radius:6px"><i id="dlBar" style="width:0"></i></div>
+    <div class="meta" style="margin:6px 0 12px"><span id="dlText">Not started</span><span id="dlSpeed"></span></div>
+    <div class="row" style="justify-content:flex-start;margin-top:0"><button class="btn primary" id="dlGo">Download (1.26 GB)</button><button class="btn hidden" id="dlPause">Pause</button></div>
+    <p class="muted" id="dlNote" style="margin:10px 0 0"></p>
+  </section>
+  <section id="tab-practice" class="stack">
+    <div class="card strip" id="today"></div>
+    <div class="chips" id="cats"></div>
+    <div class="card micbar"><label for="micSel">Mic</label><select id="micSel"></select><span class="meter" aria-hidden="true"><i id="meter"></i></span><button class="btn" id="micTest">Test mic</button>
+      <p class="muted" id="micNote" style="margin:0;flex-basis:100%"></p>
+      <label for="voiceSel">Voice</label><select id="voiceSel"></select><button class="btn" id="voiceTest">Test voice</button>
+      <p class="muted" id="voiceNote" style="margin:0;flex-basis:100%"></p></div>
+    <div class="card" id="practiceCard"></div>
+    <div class="card">
+      <h3>Practice any word or sentence</h3>
+      <form class="custom" id="customForm"><input id="customIn" maxlength="160" placeholder="e.g. algorithm, or: I'd love to join your team" autocomplete="off"><button class="btn primary">Practice it</button></form>
+      <p class="muted" id="customMsg" style="margin:8px 0 0">Any English word in the American dictionary works, alone or in a sentence.</p>
+    </div>
+  </section>
+  <section id="tab-sounds" class="stack hidden"></section>
+  <section id="tab-progress" class="stack hidden"></section>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort.webgpu.min.js"></script>
+<script src="engine.js"></script>
+<script>
+{
+/* ============ Mouth diagrams ============ */
+const POS={rest:{j:4,l:"rest",T:[60,104],B:[80,100],D:[118,96]},th:{j:6,l:"rest",T:[46,95],B:[66,99],D:[112,98],c:[51,94],air:1},
+ ridge:{j:3,l:"rest",T:[60,87],B:[78,93],D:[116,96],c:[60,85]},retro:{j:4,l:"rest",T:[72,80],B:[84,96],D:[116,98],c:[74,76]},
+ tap:{j:5,l:"rest",T:[61,88],B:[80,96],D:[116,99],c:[60,85]},s:{j:2,l:"spread",T:[62,92],B:[80,93],D:[116,96],air:1},
+ sh:{j:3,l:"round",T:[67,91],B:[85,90],D:[118,94],air:1},fv:{j:3,l:"fv",T:[60,104],B:[80,100],D:[118,96],c:[52,95],air:1},
+ w:{j:5,l:"round",T:[62,108],B:[86,104],D:[128,86]},r:{j:5,l:"round",T:[72,95],B:[90,89],D:[122,90]},
+ l:{j:6,l:"rest",T:[60,87],B:[76,97],D:[116,105],c:[60,85]},ee:{j:3,l:"spread",T:[60,104],B:[74,88],D:[108,84]},
+ ih:{j:6,l:"rest",T:[60,108],B:[76,95],D:[110,90]},eh:{j:9,l:"rest",T:[60,112],B:[78,101],D:[112,98]},
+ ae:{j:15,l:"spread",T:[60,118],B:[80,111],D:[116,106]},open:{j:14,l:"round",T:[62,118],B:[84,115],D:[126,103]},
+ oo:{j:5,l:"round",T:[62,110],B:[86,106],D:[126,88]},lips:{j:0,l:"closed",T:[60,104],B:[80,100],D:[118,96],c:[40,94]},
+ back:{j:5,l:"rest",T:[60,107],B:[84,103],D:[138,80],c:[142,77]}};
+const LIPS={rest:[[42,86,7,5],[42,104,7,6]],round:[[33,87,7,6],[33,102,7,6]],spread:[[44,87,7,3.5],[44,102,7,4]],fv:[[41,85,7,5],[50,98,7,5]],closed:[[41,89,7,5],[41,99,7,5]]};
+const PH={th:{name:"TH: tongue between teeth",how:"Let the tip of your tongue rest lightly on your top teeth, just peeking out. Push air through the gap. No tap."},
+ ridge:{name:"T / D / N: tip on the ridge",how:"Touch your tongue tip to the bumpy ridge just behind your top teeth (not the teeth themselves), then release."},
+ retro:{name:"Curled-back tongue (retroflex)",how:"The tongue tip curled up and back. American T and D use the ridge right behind the top teeth instead."},
+ tap:{name:"Quick tap",how:"The tip flicks the ridge once, very fast. American flap T (water, better) sounds like this; American R does not."},
+ s:{name:"S / Z: tip near the ridge",how:"Bring the tip close to the ridge behind your top teeth without touching, and push a thin stream of air through."},
+ sh:{name:"SH / CH / J: tongue back, lips round",how:"Pull your tongue a little further back than for S, push your lips forward, and let a wide stream of air out."},
+ fv:{name:"F / V: top teeth on lower lip",how:"Rest your top teeth gently on the inside of your lower lip and push air between them."},
+ w:{name:"W: round lips, no teeth",how:"Round your lips into a small circle like 'oo', then open into the next vowel. Teeth never touch the lip."},
+ r:{name:"American R: tip floats",how:"Pull your tongue back and bunch it up. The tip touches nothing. Round your lips slightly. Hold it through ER vowels."},
+ l:{name:"L: tip presses the ridge",how:"Press the tip firmly on the ridge behind your top teeth and let the sound flow around the sides."},
+ ee:{name:"EE (sheep): high and tense",how:"Raise the front of your tongue high, smile a little, hold it longer."},
+ ih:{name:"Short i (ship): relaxed",how:"A bit lower and looser than EE. Relax your lips and keep it short."},
+ eh:{name:"E (bed) / AY (day)",how:"Jaw half open, tongue in the middle. For AY, glide up toward EE at the end."},
+ ae:{name:"A (bad): jaw wide, lips spread",how:"Drop your jaw a lot, spread your lips, and let the vowel stretch: baaad."},
+ open:{name:"Open vowel (ah, aw, uh)",how:"Open jaw, tongue low and relaxed. For OH, round your lips and glide toward OO."},
+ oo:{name:"OO / OH: rounded",how:"Round and push your lips forward, back of the tongue raised."},
+ lips:{name:"P / B / M: lips together",how:"Press your lips together, then release."},
+ back:{name:"K / G / NG: back of tongue up",how:"Lift the back of your tongue to the soft roof of your mouth."},
+ rest:{name:"Neutral",how:"Relaxed mouth, tongue low."}};
+const VOICED=new Set("ð d n z v w ɹ ɝ ɚ l b m ɡ g ŋ i ɪ ɛ æ ʌ ɑ ɔ oʊ u ʊ aɪ aʊ eɪ ɔɪ ə dʒ ʒ j d̪ ɖ ɾ r ʋ e o a".split(" "));
+function keyOf(p){const s=String(p||"");
+  if(/^[ʈɖɳɽ]/.test(s))return"retro"; if(/^[θð]/.test(s))return"th"; if(/^(tʃ|dʒ|ʃ|ʒ)/.test(s))return"sh";
+  if(/^[ɾr]/.test(s))return"tap"; if(/^[tdn]/.test(s))return"ridge"; if(/^[sz]/.test(s))return"s"; if(/^[fvʋ]/.test(s))return"fv";
+  if(/^w/.test(s))return"w"; if(/^[ɹɝɚɻ]/.test(s))return"r"; if(/^l/.test(s))return"l"; if(/^(i|j)/.test(s))return"ee"; if(/^ɪ/.test(s))return"ih";
+  if(/^(ɛ|eɪ|e)/.test(s))return"eh"; if(/^(æ|a)/.test(s))return"ae"; if(/^(u|ʊ|oʊ|o)/.test(s))return"oo"; if(/^[pbm]/.test(s))return"lips";
+  if(/^[kɡgŋ]/.test(s))return"back"; return"open"}
+function crPath(P){const n=P.length;let d=`M${P[0][0]} ${P[0][1]}`;
+  for(let i=0;i<n;i++){const p0=P[(i-1+n)%n],p1=P[i],p2=P[(i+1)%n],p3=P[(i+2)%n];
+    d+=` C${(p1[0]+(p2[0]-p0[0])/6).toFixed(1)} ${(p1[1]+(p2[1]-p0[1])/6).toFixed(1)},${(p2[0]-(p3[0]-p1[0])/6).toFixed(1)} ${(p2[1]-(p3[1]-p1[1])/6).toFixed(1)},${p2[0]} ${p2[1]}`}return d+"Z"}
+const tonguePath=p=>crPath([p.T,p.B,p.D,[150,106],[152,138],[120,136],[80,124+p.j*.5],[p.T[0]+6,p.T[1]+8]]);
+function mouthSVG(k,voiced){const p=POS[k]||POS.rest,L=LIPS[p.l];
+  const ell=(e,lo)=>`<ellipse cx="${e[0]}" cy="${e[1]+(lo&&p.l!=="fv"?p.j:0)}" rx="${e[2]}" ry="${e[3]}" fill="var(--lip)"/>`;
+  return `<svg viewBox="0 0 200 165" role="img" aria-label="${esc(PH[k].name)}">
+  <path d="M62 0 C56 22 30 40 30 52 C30 60 40 62 46 66 L46 82 L46 108 C40 128 42 148 58 158 L66 165 L200 165 L200 0Z" fill="var(--skin)"/>
+  <path d="M46 84 L56 84 C60 78 66 74 76 72 C96 66 124 66 146 76 C156 82 162 92 164 104 C170 122 172 140 172 165 L150 165 C150 150 150 138 144 130 L80 132 C66 128 56 120 46 110Z" style="fill:light-dark(#8a4a50,#2a1418)"/>
+  <path d="M56 84 C60 78 66 74 76 72 C96 66 124 66 146 76 C156 82 162 92 164 104 C170 122 172 140 172 165" fill="none" stroke="var(--skin-line)" stroke-width="2.5"/>
+  <path d="M51 ${98+p.j} L57 ${97+p.j} L58 ${112+p.j} L50 ${112+p.j}Z" fill="var(--tooth)" stroke="var(--skin-line)"/>
+  <path class="tg" style="d:path('${tonguePath(p)}')" d="${tonguePath(p)}" fill="var(--tongue)"/>
+  <path d="M50 76 L58 76 L57 92 C55 96 52 96 51 92Z" fill="var(--tooth)" stroke="var(--skin-line)"/>
+  ${ell(L[0])}${ell(L[1],1)}
+  ${p.c?`<circle cx="${p.c[0]}" cy="${p.c[1]}" r="6" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="3 2"/>`:""}
+  ${p.air?`<path d="M38 ${95+p.j/3} H8 m6 -5 l-6 5 6 5" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/>`:""}
+  ${voiced?`<path d="M178 128 l6 4 -6 4 6 4 -6 4 6 4" fill="none" stroke="var(--accent)" stroke-width="2"/><text x="168" y="124" font-size="10" fill="var(--accent)">buzz</text>`:""}
+  <text x="6" y="160" font-size="10" fill="var(--muted)">lips</text><text x="96" y="62" font-size="10" fill="var(--muted)">roof</text></svg>`}
+function mouthCard(ph,tag,cls){const k=keyOf(ph),v=VOICED.has(ph);return `<div class="mouth"><div class="lbl"><span>${esc(PH[k].name)}</span>${tag?`<em class="${cls}">${esc(tag)}</em>`:""}</div>
+  ${mouthSVG(k,v)}<p>${esc(PH[k].how)}</p><p class="v">/${esc(ph)}/ · ${v?"voice on: feel a buzz in your throat":"voice off: only air"}</p></div>`}
+
+/* ============ Content ============ */
+const CATS={
+ th:{name:"TH · think",short:"TH (think)",lk:"θ",tip:"Rest the tip of your tongue lightly between your teeth and blow air out. A soft hiss: no tap, no S, no F.",items:"think thank three thought thin thick bath path math both mouth health month birthday"},
+ dh:{name:"TH · this",short:"TH (this)",lk:"ð",tip:"Same tongue spot as 'think' (tip between the teeth) but voice on. Feel the buzz on your tongue.",items:"this they those then though them there breathe other weather mother together"},
+ vw:{name:"V vs W",short:"V / W",lk:"v",tip:"V: top teeth on your lower lip, buzz. W: round your lips like 'oo', teeth never touch the lip.",items:"vest vine very vet vent vow verse west wine wet worse video village wave"},
+ r:{name:"American R",short:"R",lk:"ɹ",tip:"Pull your tongue back and up. The tip touches nothing (no tap, no roll). Round your lips a little.",items:"right road rice pray grass fry crowd rock car very around problem"},
+ er:{name:"American ER",short:"ER (work)",lk:"ɝ",tip:"ER is one smooth R-coloured vowel. Bunch your tongue back like an R and hold it through the whole vowel.",items:"work word bird turn hurt first girl learn burn shirt better water"},
+ t:{name:"T, D and the flap",short:"T / D",lk:"t",tip:"American T and D touch the ridge behind the teeth, not the teeth, and never curl back. Between vowels T becomes a quick D-like tap: water, better, data.",items:"water better data city matter today ten dinner little computer"},
+ ie:{name:"Short i vs long ee",short:"i / ee",lk:"ɪ",tip:"Short i (ship) is quick and relaxed. Long ee (sheep) is tense: smile a little and hold it.",items:"ship live fit sit bit chip fill sheep leave feel seat team"},
+ ae:{name:"A in cat",short:"a (cat)",lk:"æ",tip:"Drop your jaw, spread your lips, let it stretch: baaad. Don't let it shrink to 'e' (bed).",items:"bad man sad pan had than sat back cat happy answer last"},
+ oe:{name:"OH and AY glides",short:"OH / AY",lk:"oʊ",tip:"American OH and AY are glides: go = 'goh-oo', day = 'deh-ee'. A flat 'o' or 'e' sounds accented.",items:"go no road phone so know day say make name okay great"},
+ z:{name:"Z vs S",short:"Z / S",lk:"z",tip:"Z is S with your voice on: same tongue spot, throat vibrating.",items:"zip zero zone buzz prize eyes lose rise easy is was days"},
+ ph:{name:"Interview phrases",short:"Phrases",phrase:true,lk:"ə",tip:"Link the words. Stress the content words and let small words like 'to', 'for', 'the' go short and soft.",
+  items:["Thank you for this opportunity","I have three years of experience","I worked with the data engineering team","Better data leads to better decisions","I think the model is very accurate","We reduced the processing time by thirty percent","Could you tell me more about the role","I would love to work on real world problems","My research focused on large language models","I built the pipeline from end to end","That is a really good question","I am very comfortable with Python and SQL","Tell me about yourself","What are the next steps"]},
+};
+for(const k in CATS)if(typeof CATS[k].items==="string")CATS[k].items=CATS[k].items.split(" ");
+const CAT_KEYS=Object.keys(CATS),SOUND_KEYS=CAT_KEYS.filter(k=>k!=="ph"),ROUND=10,GOAL=25;
+
+/* ============ State & utils ============ */
+const S={tab:"practice",cat:"mix",round:null,attempts:[],custom:[],last:null,sel:null,ready:false};
+const $=s=>document.querySelector(s);
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+const tier=s=>s>=85?"good":s>=60?"mid":"bad";
+const avg=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):null;
+const dayKey=t=>{const d=new Date(t);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const LOOK={};
+async function lookup(text){if(LOOK[text])return LOOK[text];await Engine.loadDict();return LOOK[text]=Engine.lookup(text)}
+// American intonation for the built-in words and phrases (measured from a US voice ahead of time)
+let REFP=null;
+async function refInfo(text){if(!REFP)REFP=fetch("refpitch.json").then(r=>r.json()).catch(()=>({}));const m=await REFP;return{pitch:m[text.trim().toLowerCase()]||[]}}
+
+/* ============ Rounds ============ */
+function catAvg(cat,n=20){return avg(S.attempts.filter(a=>a.cat===cat).slice(-n).map(a=>a.s))}
+function shuffle(a){return a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1])}
+function buildRound(){let items=[];
+  if(S.cat==="mix"){const w=SOUND_KEYS.map(k=>{const a=catAvg(k);return a==null?60:Math.max(8,105-a)}),tot=w.reduce((x,y)=>x+y,0);
+    for(let k=0;k<ROUND-2;k++){let r=Math.random()*tot,i=0;while(r>w[i]){r-=w[i];i++}const c=SOUND_KEYS[i];items.push({cat:c,w:CATS[c].items[Math.floor(Math.random()*CATS[c].items.length)]})}
+    items=shuffle([...items,...shuffle(CATS.ph.items).slice(0,2).map(w=>({cat:"ph",w}))]);
+  }else if(S.cat==="custom"){items=S.custom.slice(0,ROUND).map(w=>({cat:"custom",w}))}
+  else{const weak=new Set(S.attempts.filter(a=>a.cat===S.cat&&a.s<70).map(a=>a.w));
+    items=shuffle(CATS[S.cat].items).sort((a,b)=>(weak.has(b)?1:0)-(weak.has(a)?1:0)).slice(0,ROUND).map(w=>({cat:S.cat,w}))}
+  S.round={items,i:0,best:new Array(items.length).fill(null)};S.last=null;S.sel=null}
+
+/* ============ Today strip ============ */
+function streak(){const days=new Set(S.attempts.map(a=>dayKey(a.t)));let n=0;const d=new Date();if(!days.has(dayKey(d)))d.setDate(d.getDate()-1);while(days.has(dayKey(d))){n++;d.setDate(d.getDate()-1)}return n}
+function renderToday(){const today=S.attempts.filter(a=>dayKey(a.t)===dayKey(Date.now())),n=today.length,p=Math.min(100,Math.round(n/GOAL*100));
+  const weak=SOUND_KEYS.map(k=>({k,v:catAvg(k)})).filter(x=>x.v!=null).sort((a,b)=>a.v-b.v)[0];
+  $("#today").innerHTML=`<div class="ring" style="--p:${p}"><b>${n}</b></div><div><div class="t">${n>=GOAL?"Daily goal done. Nice work.":`${GOAL-n} more tries to hit today's goal`}</div>
+  <div class="s">${weak?`Weakest sound: ${esc(CATS[weak.k].name)} (avg ${weak.v})`:"Start with the daily mix: it adapts to your weak sounds"}${n?` · today's avg ${avg(today.map(a=>a.s))}`:""}</div></div><div class="streak">${streak()}<span>day streak</span></div>`}
+
+/* ============ Practice ============ */
+const I_MIC='<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+const I_STOP='<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
+const I_SPK='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>';
+const I_SPK_S='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>';
+function origWord(w){const it=S.round&&S.round.items[S.round.i];if(!it)return w;
+  return it.w.split(/\s+/).map(x=>x.replace(/^[^A-Za-z']+|[^A-Za-z']+$/g,"")).find(x=>x.toLowerCase()===String(w).toLowerCase())||w}
+function renderCats(){const o=[["mix","Daily mix"],...CAT_KEYS.map(k=>[k,CATS[k].short])];if(S.custom.length)o.push(["custom","Your words"]);
+  $("#cats").innerHTML=o.map(([k,l])=>`<button class="chip ${S.cat===k?"on":""}" data-cat="${k}">${esc(l)}</button>`).join("")}
+function wordsHtml(words,res){
+  return `<div class="words">${words.map((w,wi)=>{const rw=res&&res.words[wi];const phones=rw?rw.phones:(w.phones||[]).map(p=>({exp:p.p,stress:p.stress}));
+    if(!phones.length)return `<div class="word"><div class="wl">${esc(w.word)} <b style="color:var(--bad)">not in dictionary</b></div></div>`;
+    return `<div class="word"><div class="wl"><button class="wsay" data-say="${esc(origWord(w.word))}" title="Hear just this word">${esc(w.word)} ${I_SPK_S}</button>${rw&&rw.score!=null?`<b style="color:var(--${tier(rw.score)})">${rw.score}</b>`:""}</div><div class="ph">${phones.map((p,pi)=>{const id=wi+":"+pi;
+      return `<button class="seg ipa ${p.stress?"stress":""} ${p.status||""} ${S.sel===id?"sel":""}" data-seg="${id}" title="${p.stress?"Stressed syllable":""}"><b>${esc(p.exp)}</b>${p.status&&p.status!=="good"?`<small class="you">${p.got?esc(p.got):"–"}</small>`:"<small>&nbsp;</small>"}</button>`}).join("")}</div></div>`}).join("")}</div>`}
+function selPhone(words,res){if(!S.sel)return null;const [wi,pi]=S.sel.split(":").map(Number);const rw=res&&res.words[wi];
+  if(rw)return rw.phones[pi];const w=words[wi];return w&&w.phones&&w.phones[pi]?{exp:w.phones[pi].p}:null}
+async function renderPractice(){
+  renderCats();renderToday();
+  const card=$("#practiceCard");
+  if(!S.round)buildRound();
+  const R=S.round;
+  if(!R.items.length){card.innerHTML=`<p class="muted">Nothing here yet.</p>`;return}
+  if(R.i>=R.items.length)return renderSummary();
+  const it=R.items[R.i],C=CATS[it.cat]||{name:"Your words",tip:""},isP=it.w.trim().split(/\s+/).length>1;
+  let words;try{words=await lookup(it.w)}catch(e){card.innerHTML=`<p class="muted">Couldn't load the American dictionary. Check your internet connection and reopen the app.</p>`;return}
+  if(R.items[R.i]!==it)return;
+  const L=S.last,dots=R.items.map((_,k)=>{const b=R.best[k];return `<i class="${b==null?"":b>=85?"g":b>=60?"m":"b"} ${k===R.i?"cur":""}"></i>`}).join("");
+  const sp=selPhone(words,L);
+  let res="";
+  if(L){const t=tier(L.score),top=L.issues&&L.issues[0];
+    res=`<div class="result ${t}">
+     <div class="rhead"><div class="score" style="--p:${L.score}"><b>${L.score}</b></div><div>
+       <div class="verdict">${L.score>=90?"Sounds American":L.score>=75?"Close: a few sounds to polish":L.score>=60?"Understandable, with a noticeable accent":"Several sounds need work"}</div>
+       <div class="cmp">American <span class="ipa">/${esc(L.expected.replace(/ /g,""))}/</span> · you said <span class="ipa">/${esc(L.heard.replace(/ /g,""))}/</span></div></div></div>
+     ${L.issues&&L.issues.length?`<ul class="issues">${L.issues.map(x=>`<li><b class="ipa">/${esc(x.exp)}/ → /${esc(x.got||"–")}/</b> in <b>${esc(x.word)}</b>: ${esc(x.tip)}</li>`).join("")}</ul>`:`<p style="margin:12px 0 0">Every sound matched the American pronunciation.</p>`}
+     ${(()=>{const fix=[...new Set(L.words.filter(w=>w.score!=null&&w.score<85).map(w=>w.word))].slice(0,8);
+       return isP&&fix.length?`<div class="fixwords"><b>Hear just the words to fix</b><div class="fw">${fix.map(w=>{const o=esc(origWord(w));return `<span class="fwi"><button class="btn" data-say="${o}">${I_SPK} ${esc(w)}</button><button class="btn" data-say="${o}" data-slow="1">Slow</button></span>`}).join("")}</div></div>`:""})()}
+     ${top&&!sp?`<div class="mouths">${top.got?mouthCard(top.got,"What you did","you"):""}${mouthCard(top.exp,"Do this","do")}</div>`:""}
+     <div class="pitch" id="pitch"><h4>Intonation</h4><p class="muted" style="margin:0">Loading the American melody…</p></div>
+     <div class="row">
+       <button class="btn" id="mine">${I_SPK} Play mine</button>
+       <button class="btn" id="native">${I_SPK} Hear American</button>
+       <button class="btn" id="retry">Try again</button>
+       <button class="btn primary" id="next">${R.i===R.items.length-1?"Finish round":"Next"} →</button>
+     </div></div>`}
+  card.innerHTML=`
+    <div class="meta"><span>${esc(C.name)}</span><span class="dots">${dots}</span></div>
+    <div class="target ${isP?"phrase":""}">${esc(it.w)}</div>
+    ${wordsHtml(words,L)}
+    <div class="legend">${L?`<span><i style="background:var(--good)"></i>American</span><span><i style="background:var(--mid)"></i>Close, accented</span><span><i style="background:var(--bad)"></i>Different or missing</span><span><b style="color:var(--you)">orange</b> = what you said</span>`:`<span>Thick top border = stressed syllable. Tap any sound to see how to make it.</span>`}</div>
+    ${sp?`<div class="mouths">${sp.got&&sp.status!=="good"?mouthCard(sp.got,"What you did","you"):""}${mouthCard(sp.exp,"Do this","do")}</div>`:""}
+    <div class="actions">
+      <button class="btn" id="hear">${I_SPK} Hear it</button><button class="btn" id="slow">Slow</button>
+      <button class="mic ${REC?"live":""}" id="mic" ${S.ready&&!BUSY?"":"disabled"} aria-label="${REC?"Stop":"Record"}">${REC?'<span class="lvl" id="lvl"></span>'+I_STOP:I_MIC}</button>
+      <button class="btn" id="skip">Skip</button></div>
+    <div class="live-text" id="live">${BUSY?"Scoring your sounds…":REC?"Listening… stops by itself when you finish":S.ready?"Tap the mic and say it once, clearly":esc(S.stage||"Loading the sound model…")}</div>
+    ${!L?`<details style="margin-top:10px"><summary>Coach's tip</summary><p style="margin:6px 0 0">${esc(C.tip||"Say it at a natural speed, clearly.")}</p></details>`:""}
+    ${res}`;
+  $("#mic").onclick=()=>REC?stopRec():startRec();
+  $("#hear").onclick=()=>speak(it.w,.95);$("#slow").onclick=()=>speak(it.w,.6);$("#skip").onclick=advance;
+  card.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>speak(b.dataset.say,b.dataset.slow?.6:.9));
+  card.querySelectorAll("[data-seg]").forEach(b=>b.onclick=()=>{S.sel=S.sel===b.dataset.seg?null:b.dataset.seg;renderPractice()});
+  if(L){$("#retry").onclick=()=>{S.last=null;S.sel=null;renderPractice()};$("#next").onclick=advance;
+    $("#mine").onclick=()=>{if(LASTWAV){new Audio(LASTWAV).play()}};
+    $("#native").onclick=()=>speak(it.w,.9);
+    drawPitch(it.w,L.pitch)}
+}
+function advance(){S.round.i++;S.last=null;S.sel=null;renderPractice()}
+function renderSummary(){const R=S.round,sc=R.best.filter(x=>x!=null),a=avg(sc);
+  const missed=R.items.map((it,k)=>({...it,s:R.best[k]})).filter(x=>x.s!=null&&x.s<85);
+  $("#practiceCard").innerHTML=`<div class="summary stack"><div class="meta" style="justify-content:center"><span>Round complete</span></div><div class="big">${a??"—"}</div>
+    <div class="muted">${sc.length} of ${R.items.length} scored</div>
+    ${missed.length?`<div><h3>Practice these again</h3><div class="trouble" style="justify-content:center">${missed.map(m=>`<button style="cursor:default">${esc(m.w)} · ${m.s}</button>`).join("")}</div></div>`:`<div class="muted">No misses this round.</div>`}
+    <div class="row" style="justify-content:center">${missed.length?`<button class="btn" id="redo">Redo the misses</button>`:""}<button class="btn primary" id="again">Start another round</button></div></div>`;
+  $("#again").onclick=()=>{S.round=null;renderPractice()};
+  const rd=$("#redo");if(rd)rd.onclick=()=>{S.round={items:missed.map(m=>({cat:m.cat,w:m.w})),i:0,best:new Array(missed.length).fill(null)};renderPractice()}}
+
+/* ============ Intonation chart ============ */
+async function drawPitch(text,mine){const box=$("#pitch");if(!box)return;const ref=await refInfo(text);if(!document.body.contains(box))return;
+  const series=[[ref.pitch||[],"var(--accent)","American (computer voice)"],[mine||[],"var(--you)","You"]].filter(s=>s[0].some(v=>v!=null));
+  if(!series.length){box.innerHTML=`<h4>Intonation</h4><p class="muted" style="margin:0">Not enough voiced sound to draw a melody.</p>`;return}
+  const W=Math.max(280,box.clientWidth-24),H=130,pad=8;
+  const line=(arr,col)=>{const idx=arr.map((v,i)=>v==null?-1:i).filter(i=>i>=0),a=idx[0],b=idx[idx.length-1],span=Math.max(1,b-a);
+    let d="",pen=false;for(let i=a;i<=b;i++){const v=arr[i];if(v==null){pen=false;continue}const x=pad+(W-2*pad)*(i-a)/span,y=H/2-Math.max(-8,Math.min(8,v))*(H/2-pad)/8;d+=(pen?"L":"M")+x.toFixed(1)+" "+y.toFixed(1);pen=true}
+    return `<path d="${d}" fill="none" stroke="${col}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`};
+  box.innerHTML=`<h4>Intonation: rise and fall of your voice</h4><div class="k">${series.map(s=>`<span><i style="background:${s[1]}"></i>${s[2]}</span>`).join("")}</div>
+   <svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}"><line x1="0" x2="${W}" y1="${H/2}" y2="${H/2}" stroke="var(--line)" stroke-dasharray="4 4"/>${series.map(s=>line(s[0],s[1])).join("")}</svg>
+   <p class="muted" style="margin:4px 0 0">Both lines are stretched to the same length. Try to match where the American voice goes up (stressed words) and falls at the end.</p>`}
+
+/* ============ Recording ============ */
+let REC=null,BUSY=false,LASTWAV=null,TEST=null;
+/* --- microphone choice: skip virtual devices (voice changers etc.) that send silence --- */
+const BADMIC=/virtual|voice ?changer|vb-audio|cable output|stereo mix|voicemeeter|krisp|broadcast|wave link/i;
+let MICS=[],MICID=localStorage.getItem("ac.mic")||"",PERM=false;
+const micLabel=id=>{const d=MICS.find(x=>x.deviceId===id);return d?(d.label||"Microphone"):"Default microphone"};
+async function listMics(){
+  try{MICS=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==="audioinput")}catch(e){MICS=[]}
+  PERM=MICS.some(d=>d.label);
+  if(PERM&&(!MICID||!MICS.some(d=>d.deviceId===MICID)||BADMIC.test(micLabel(MICID))&&!localStorage.getItem("ac.micManual"))){
+    const def=MICS.find(d=>d.deviceId==="default");
+    const real=MICS.filter(d=>d.deviceId!=="default"&&d.deviceId!=="communications"&&!BADMIC.test(d.label));
+    const pick=def&&!BADMIC.test(def.label)?def:(real[0]||def||MICS[0]);
+    if(pick){if(MICID&&MICID!==pick.deviceId&&BADMIC.test(micLabel(MICID)))micNote(`Switched away from “${micLabel(MICID)}” (a virtual mic that usually sends silence) to “${pick.label}”.`);
+      else if(def&&BADMIC.test(def.label)&&pick!==def)micNote(`Your Windows default mic is “${def.label.replace(/^Default - /,"")}”, a virtual device that usually sends silence. Using “${pick.label}” instead.`);
+      MICID=pick.deviceId;localStorage.setItem("ac.mic",MICID)}}
+  const sel=$("#micSel");
+  sel.innerHTML=MICS.length&&PERM?MICS.filter(d=>d.deviceId!=="communications").map(d=>`<option value="${esc(d.deviceId)}" ${d.deviceId===MICID?"selected":""}>${esc(d.label||"Microphone")}${BADMIC.test(d.label)?" (virtual, usually silent)":""}</option>`).join("")
+    :`<option value="">Tap “Test mic” to list your microphones</option>`}
+function micNote(t){$("#micNote").textContent=t}
+async function openMic(onFrame){
+  // create and resume the audio engine right away, while the click still counts as a user action
+  const ctx=new AudioContext();try{ctx.resume()}catch(e){}
+  const base={channelCount:1,echoCancellation:false,noiseSuppression:true,autoGainControl:true};
+  let stream;
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:MICID?{...base,deviceId:{exact:MICID}}:base})}
+  catch(e){if(e&&e.name==="NotAllowedError"){ctx.close();throw e}
+    stream=await navigator.mediaDevices.getUserMedia({audio:base})}
+  if(!PERM){await listMics();const want=MICID,have=stream.getAudioTracks()[0].getSettings().deviceId;
+    if(want&&have!==want&&want!=="default"){stream.getTracks().forEach(t=>t.stop());stream=await navigator.mediaDevices.getUserMedia({audio:{...base,deviceId:{exact:want}}})}}
+  if(ctx.state!=="running"){try{await ctx.resume()}catch(e){}}
+  const src=ctx.createMediaStreamSource(stream),proc=ctx.createScriptProcessor(2048,1,1);
+  proc.onaudioprocess=e=>{const d=new Float32Array(e.inputBuffer.getChannelData(0));let s=0;for(const x of d)s+=x*x;const rms=Math.sqrt(s/d.length);
+    const m=$("#meter");if(m)m.style.width=Math.min(100,Math.round(Math.sqrt(rms)*250))+"%";onFrame(d,rms)};
+  src.connect(proc);proc.connect(ctx.destination);
+  const label=stream.getAudioTracks()[0].label;
+  return{stream,ctx,src,proc,label,close(){try{proc.disconnect();src.disconnect();stream.getTracks().forEach(t=>t.stop());ctx.close()}catch(e){}const m=$("#meter");if(m)m.style.width="0"}}}
+function micError(e){banner(e&&e.name==="NotAllowedError"?"<b>Microphone blocked.</b> Allow the microphone for this site: on Android tap the icon at the left of the address bar, then Permissions; on iPhone go to Settings, Safari, Microphone. Then try again.":"<b>Couldn't open the microphone.</b> Pick another one in the Mic list. ("+esc(e&&e.message||e)+")")}
+async function testMic(){
+  if(REC||TEST)return;const btn=$("#micTest");btn.disabled=true;micNote("Say something…");let peak=0;
+  try{TEST=await openMic((d,rms)=>{peak=Math.max(peak,rms)})}catch(e){btn.disabled=false;micError(e);return}
+  setTimeout(()=>{const t=TEST;TEST=null;t.close();btn.disabled=false;
+    micNote(peak<0.0015?`“${t.label}” is sending silence. Choose a different mic in the list and test again.`:peak<0.01?`“${t.label}” works but is very quiet. Move closer, or pick another mic.`:`“${t.label}” is working. You're ready.`)},4000)}
+async function startRec(){
+  if(!S.ready||BUSY||TEST)return;
+  try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}
+  const it=S.round.items[S.round.i],maxMs=it.w.includes(" ")?14000:6000,t0=performance.now();
+  const r={chunks:[],floor:null,started:false,lastLoud:0,peak:0};REC=r;
+  S.last=null;S.sel=null;renderPractice();
+  let mic;
+  try{mic=await openMic((d,rms)=>{if(REC!==r)return;r.chunks.push(d);const now=performance.now()-t0;r.peak=Math.max(r.peak,rms);
+    if(now<300)r.floor=r.floor==null?rms:Math.min(r.floor,rms);
+    const thr=Math.max(0.004,Math.min(0.03,(r.floor||0)*3));
+    const l=$("#lvl");if(l)l.style.setProperty("--l",1+Math.min(.5,rms*8));
+    if(rms>thr){r.started=true;r.lastLoud=now}
+    if((r.started&&now-r.lastLoud>(it.w.includes(" ")?1300:900))||now>maxMs||(!r.started&&now>6000))stopRec()})}
+  catch(e){REC=null;renderPractice();micError(e);return}
+  if(REC!==r){mic.close();return}
+  Object.assign(r,{mic,rate:mic.ctx.sampleRate});
+}
+function resample(a,from){if(from===16000)return a;const r=from/16000,n=Math.floor(a.length/r),o=new Float32Array(n);for(let i=0;i<n;i++){const x=i*r,j=Math.floor(x),f=x-j;o[i]=(a[j]||0)*(1-f)+(a[j+1]||0)*f}return o}
+function trimSilence(a){const fr=320;let mx=0;const e=[];for(let i=0;i<a.length;i+=fr){let s=0;for(let k=i;k<Math.min(a.length,i+fr);k++)s+=a[k]*a[k];const v=Math.sqrt(s/fr);e.push(v);if(v>mx)mx=v}
+  const thr=Math.max(0.008,mx*.08);let f=e.findIndex(v=>v>thr),l=e.length-1-[...e].reverse().findIndex(v=>v>thr);if(f<0)return a;
+  return a.slice(Math.max(0,(f-8)*fr),Math.min(a.length,(l+10)*fr))}
+function wavURL(a){const b=new ArrayBuffer(44+a.length*2),v=new DataView(b),w=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+  w(0,"RIFF");v.setUint32(4,36+a.length*2,true);w(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,16000,true);v.setUint32(28,32000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,a.length*2,true);
+  for(let i=0;i<a.length;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,a[i]))*32767,true);return URL.createObjectURL(new Blob([b],{type:"audio/wav"}))}
+async function stopRec(){if(!REC)return;const r=REC;REC=null;
+  if(r.mic)r.mic.close();
+  const all=new Float32Array(r.chunks.reduce((n,c)=>n+c.length,0));let o=0;for(const c of r.chunks){all.set(c,o);o+=c.length}
+  const label=r.mic?r.mic.label:"your microphone";
+  if(!r.mic||!all.length||r.peak<0.0015){await renderPractice();
+    $("#live").textContent=`No sound is coming from “${label}”. Choose a different microphone in the Mic list above, tap Test mic, then try again.`;
+    micNote(`“${label}” sent silence.`);return}
+  const audio=r.started?trimSilence(resample(all,r.rate)):resample(all,r.rate);
+  if(audio.length<16000*.25){await renderPractice();$("#live").textContent="That was too short. Tap the mic and say the whole word.";return}
+  if(LASTWAV)URL.revokeObjectURL(LASTWAV);LASTWAV=wavURL(audio);
+  BUSY=true;renderPractice();
+  const R=S.round,it=R.items[R.i];
+  let res,why="";
+  await new Promise(r=>setTimeout(r,30)); // let "Scoring…" paint first
+  try{const t0=performance.now();res=await Engine.scoreAudio(it.w,audio);res.ms=Math.round(performance.now()-t0)}
+  catch(e){why="Scoring failed: "+(e&&e.message||e)+". Try again; if it repeats, close and reopen the app."}
+  BUSY=false;
+  if(why||res.error){await renderPractice();$("#live").textContent=why||res.error;return}
+  S.last=res;R.best[R.i]=Math.max(R.best[R.i]??0,res.score);
+  S.attempts.push({t:Date.now(),cat:it.cat,w:it.w,s:res.score,miss:(res.issues||[]).map(x=>x.exp+">"+(x.got||"-"))});save();
+  renderPractice()}
+
+let VOICE=null,VOICES=[];
+const isUS=v=>v.lang.replace("_","-").toLowerCase()==="en-us";
+const ACCENT={"en-us":"American","en-gb":"British","en-in":"Indian","en-au":"Australian","en-ca":"Canadian","en-ie":"Irish","en-nz":"New Zealand","en-za":"South African"};
+const accentOf=v=>ACCENT[v.lang.replace("_","-").toLowerCase()]||v.lang;
+function autoVoice(){const vs=VOICES.filter(isUS);
+  return vs.find(v=>/natural/i.test(v.name)&&/aria|jenny|guy|ava|andrew|emma|brian/i.test(v.name))||vs.find(v=>/natural|premium|enhanced/i.test(v.name))||vs.find(v=>/google us/i.test(v.name))||vs.find(v=>/samantha|zira|david|mark/i.test(v.name))||vs[0]||VOICES[0]||null}
+function loadVoices(){
+  try{VOICES=speechSynthesis.getVoices().filter(v=>/^en([-_]|$)/i.test(v.lang)).sort((a,b)=>(isUS(b)-isUS(a))||a.name.localeCompare(b.name))}catch(e){VOICES=[]}
+  const saved=localStorage.getItem("ac.voice");VOICE=VOICES.find(v=>v.voiceURI===saved)||autoVoice();renderVoices()}
+function renderVoices(){const s=$("#voiceSel"),n=$("#voiceNote");if(!s)return;
+  s.innerHTML=VOICES.length?VOICES.map(v=>`<option value="${esc(v.voiceURI)}" ${v===VOICE?"selected":""}>${esc(v.name.replace(/^Microsoft |^Google /,""))} · ${esc(accentOf(v))}</option>`).join(""):`<option value="">Device's default voice</option>`;
+  const us=VOICES.filter(isUS).length;
+  n.textContent=VOICE&&!isUS(VOICE)?"This voice isn't American. For accent practice, pick one marked American."
+    :us>1?`${us} American voices on this device. Pick one and tap Test voice.`
+    :"Only one American voice is on this device. To add more, see Lessons → \"Change the voice\"."}
+function speak(text,rate){try{const u=new SpeechSynthesisUtterance(text);u.lang=VOICE?VOICE.lang:"en-US";u.rate=rate;if(VOICE)u.voice=VOICE;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+try{loadVoices();speechSynthesis.onvoiceschanged=loadVoices}catch(e){}
+$("#voiceSel").onchange=e=>{VOICE=VOICES.find(v=>v.voiceURI===e.target.value)||null;try{localStorage.setItem("ac.voice",e.target.value)}catch(x){}renderVoices();speak("Thank you for this opportunity.",.9)};
+$("#voiceTest").onclick=()=>speak("Thank you for this opportunity. I think the model is very accurate.",.9);
+
+/* ============ Lessons ============ */
+function renderSounds(){
+  $("#tab-sounds").innerHTML=CAT_KEYS.map(k=>{const C=CATS[k],a=catAvg(k),n=S.attempts.filter(x=>x.cat===k).length;
+    return `<div class="card lesson"><div>${mouthSVG(keyOf(C.lk),VOICED.has(C.lk))}</div><div><h4>${esc(C.name)}</h4><p>${esc(C.tip)}</p>
+     <p class="muted">${C.items.slice(0,8).map(esc).join(C.phrase?" · ":", ")}</p>
+     <div class="mastery"><i style="width:${a??0}%"></i></div><div class="muted">${n?`Mastery ${a} · ${n} tries`:"Not practised yet"}</div>
+     <div class="row" style="justify-content:flex-start"><button class="btn primary" data-practice="${k}">Practise this</button></div></div></div>`}).join("")+
+   `<div class="card"><h3>Change the voice</h3>
+     <p style="margin:0 0 8px">Pick a voice in the <b>Voice</b> list on the Practice tab (under Mic), then tap <b>Test voice</b>. The list shows the voices installed on this device. To get more or better American voices:</p>
+     <p style="margin:0 0 6px"><b>Android:</b> open Settings and search for <b>Text-to-speech</b>. Set the preferred engine to <b>Speech Services by Google</b>, tap its gear icon, then <b>Install voice data</b>, then <b>English (United States)</b>, and pick a voice you like. Close and reopen Accent Coach. (On Android, Chrome often shows websites only one voice per language: the one you picked here is the one it uses.)</p>
+     <p style="margin:0 0 6px"><b>iPhone:</b> Settings, Accessibility, Spoken Content, Voices, English, then download an <b>Enhanced</b> or <b>Premium</b> US voice (for example Ava, Zoe or Evan). Reopen Accent Coach and pick it in the Voice list.</p>
+     <p style="margin:0"><b>Windows laptop:</b> Settings, Time &amp; language, Speech, then <b>Add voices</b>, English (United States). In the Edge browser you also get very natural voices (Aria, Jenny, Guy).</p></div>
+   <div class="card"><h3>How scoring works</h3><p class="muted" style="margin:0">A speech model on your phone writes down the sounds you actually made (not the words you meant), so an Indian dental T in "think" or a tapped R is caught even when the word is understandable. Those sounds are lined up against the American dictionary pronunciation, one by one. Green sounds match; yellow ones are close but accented (dental T, tapped R, flat O); red ones are a different sound or missing. Your recordings never leave your phone.</p></div>
+   <div class="card"><h3>Storage</h3><p class="muted" style="margin:0 0 10px">The sound model takes about 1.3 GB on this phone. Remove it only if you need the space; you'd have to download it again to practise.</p><button class="btn" id="delModel">Remove the sound model</button></div>`;
+  $("#delModel").onclick=async()=>{if(!confirm("Remove the 1.26 GB sound model from this phone? You'll need to download it again to practise."))return;await Engine.deleteModel();location.reload()};
+  document.querySelectorAll("[data-practice]").forEach(b=>b.onclick=()=>{S.cat=b.dataset.practice;S.round=null;setTab("practice")})}
+
+/* ============ Progress ============ */
+function renderProgress(){const A=S.attempts,el=$("#tab-progress");
+  if(!A.length){el.innerHTML=`<div class="card"><p class="muted" style="margin:0">No attempts yet. Finish a round in Practice and your scores will show up here.</p></div>`;return}
+  const first=avg(A.slice(0,20).map(a=>a.s)),recent=avg(A.slice(-20).map(a=>a.s)),delta=recent-first;
+  const byDay={};A.forEach(a=>{(byDay[dayKey(a.t)]??=[]).push(a.s)});
+  const series=Object.keys(byDay).sort().slice(-14).map(d=>({d,v:avg(byDay[d]),n:byDay[d].length}));
+  const bars=[...CAT_KEYS,"custom"].map(k=>({k,v:catAvg(k),n:A.filter(a=>a.cat===k).length})).filter(b=>b.n);
+  const sub={};A.slice(-300).forEach(a=>(a.miss||[]).forEach(m=>sub[m]=(sub[m]||0)+1));
+  const topSub=Object.entries(sub).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const byW={};A.forEach(a=>{(byW[a.w]??=[]).push(a.s)});
+  const trouble=Object.entries(byW).map(([w,s])=>({w,v:avg(s.slice(-5))})).filter(x=>x.v<75).sort((a,b)=>a.v-b.v).slice(0,12);
+  el.innerHTML=`<div class="grid"><div class="stat"><div class="v">${recent}</div><div class="l">Recent average</div><div class="d ${delta>0?"up":delta<0?"down":""}">${A.length>20?(delta>0?"+":"")+delta+" since you started":"last 20 tries"}</div></div>
+    <div class="stat"><div class="v">${streak()}</div><div class="l">Day streak</div></div><div class="stat"><div class="v">${A.length}</div><div class="l">Attempts</div></div></div>
+    <div class="card"><h3>Daily average</h3><div id="chart"></div></div>
+    <div class="card"><h3>Your most common accent habits</h3>${topSub.length?topSub.map(([m,n])=>{const [e,g]=m.split(">");return `<div class="bars"><div class="b"><span class="ipa">/${esc(e)}/ → /${esc(g)}/</span><div class="track"><div class="fill" style="width:${Math.round(n/topSub[0][1]*100)}%;background:var(--bad)"></div></div><span class="n">${n}×</span></div></div>`}).join("")+`<p class="muted" style="margin:6px 0 0">American sound → what you said, over your last 300 tries.</p>`:`<p class="muted" style="margin:0">No repeated slips yet.</p>`}</div>
+    <div class="card bars"><h3>By sound (last 20 tries each)</h3>${bars.map(b=>`<div class="b"><span>${esc((CATS[b.k]||{short:"Your words"}).short)}</span><div class="track"><div class="fill" style="width:${b.v}%;background:var(--${tier(b.v)})"></div></div><span class="n">${b.v}</span></div>`).join("")}</div>
+    <div class="card"><h3>Trouble words</h3>${trouble.length?`<div class="trouble">${trouble.map(t=>`<button data-tw="${esc(t.w)}">${esc(t.w)} · ${t.v}</button>`).join("")}</div><p class="muted" style="margin:8px 0 0">Tap one to drill it.</p>`:`<p class="muted" style="margin:0">No words averaging under 75. Nice.</p>`}</div>
+    <p class="muted">Saved on this phone.</p>`;
+  const box=$("#chart");
+  if(series.length<2)box.innerHTML=`<p class="muted" style="margin:0">Practise on two different days to see a trend line.</p>`;
+  else{const W=Math.max(280,box.clientWidth),H=180,pl=30,pr=10,pt=12,pb=24,n=series.length,x=i=>pl+(W-pl-pr)*(i/(n-1)),y=v=>pt+(H-pt-pb)*(1-v/100);
+    box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%">${[0,50,100].map(v=>`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${pl-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--muted)">${v}</text>`).join("")}<polyline points="${series.map((p,i)=>x(i).toFixed(1)+","+y(p.v).toFixed(1)).join(" ")}" fill="none" stroke="var(--accent)" stroke-width="2.5"/>${series.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p.v)}" r="4" fill="var(--accent)"><title>${p.d}: ${p.v} (${p.n} tries)</title></circle>`).join("")}${series.map((p,i)=>(i===0||i===n-1)?`<text x="${x(i)}" y="${H-6}" text-anchor="middle" font-size="11" fill="var(--muted)">${p.d.slice(5).replace("-","/")}</text>`:"").join("")}</svg>`}
+  el.querySelectorAll("[data-tw]").forEach(b=>b.onclick=()=>{const w=b.dataset.tw,a=[...A].reverse().find(x=>x.w===w);S.cat=a?a.cat:"custom";S.round={items:[{cat:S.cat,w}],i:0,best:[null]};S.last=null;setTab("practice")})}
+
+/* ============ Tabs, events, persistence ============ */
+function setTab(t){S.tab=t;document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===t));
+  ["practice","progress","sounds"].forEach(k=>$("#tab-"+k).classList.toggle("hidden",k!==t));
+  if(t==="practice")renderPractice();else if(t==="progress")renderProgress();else renderSounds()}
+document.querySelector(".tabs").onclick=e=>{const b=e.target.closest("button");if(b)setTab(b.dataset.tab)};
+$("#cats").onclick=e=>{const b=e.target.closest("[data-cat]");if(!b||REC||BUSY)return;S.cat=b.dataset.cat;S.round=null;renderPractice()};
+$("#customForm").onsubmit=async e=>{e.preventDefault();const t=$("#customIn").value.trim().replace(/\s+/g," ");if(!t)return;
+  const w=await lookup(t),miss=w.filter(x=>!x.phones).map(x=>x.word);
+  if(!w.length||miss.length===w.length){$("#customMsg").textContent="None of those words are in the American dictionary. Check the spelling.";return}
+  $("#customMsg").textContent=miss.length?`Not in the dictionary, so not scored: ${miss.join(", ")}.`:"Ready. Hear it, then tap the mic.";
+  S.custom=[t,...S.custom.filter(x=>x!==t)].slice(0,50);save();S.cat="custom";S.round={items:[{cat:"custom",w:t}],i:0,best:[null]};S.last=null;S.sel=null;setTab("practice")};
+$("#micSel").onchange=e=>{MICID=e.target.value;localStorage.setItem("ac.mic",MICID);localStorage.setItem("ac.micManual","1");micNote("Tap Test mic to check it.")};
+$("#micTest").onclick=testMic;
+try{navigator.mediaDevices.addEventListener("devicechange",listMics)}catch(e){}
+listMics();
+function banner(h){const b=$("#banner");b.innerHTML=h;b.classList.remove("hidden")}
+let saveT=null;
+const LSK="accentCoach.progress.v2";
+function save(){clearTimeout(saveT);saveT=setTimeout(()=>{
+  try{localStorage.setItem(LSK,JSON.stringify({attempts:S.attempts.slice(-5000),custom:S.custom}))}catch(e){}},300)}
+
+/* ============ Sound model: one-time download, then load on every start ============ */
+const GB=n=>(n/1e9).toFixed(2)+" GB",MB=n=>Math.round(n/1e6)+" MB";
+let DL=null;
+function setStage(t){S.stage=t;const l=$("#live");if(l&&!REC&&!BUSY&&!S.ready)l.textContent=t}
+async function showSetup(){
+  $("#setup").classList.remove("hidden");
+  const have=await Engine.downloadedBytes();
+  $("#dlBar").style.width=(100*have/Engine.MODEL_BYTES).toFixed(1)+"%";
+  $("#dlText").textContent=have?`${GB(have)} of ${GB(Engine.MODEL_BYTES)} downloaded`:"Not started";
+  $("#dlGo").textContent=have?"Resume download":"Download (1.26 GB)";
+  try{const est=await navigator.storage.estimate();const free=(est.quota||0)-(est.usage||0);
+    if(est.quota&&free<Engine.MODEL_BYTES-have+2e8)$("#dlNote").textContent=`Your browser says only about ${GB(Math.max(0,free))} is free for this app. If the download stops with a storage error, free up space on your phone.`}catch(e){}
+  setStage("Download the sound model above to start practising.");
+}
+$("#dlGo").onclick=async()=>{
+  if(DL)return;const ac=new AbortController();DL=ac;
+  $("#dlGo").classList.add("hidden");$("#dlPause").classList.remove("hidden");$("#dlNote").textContent="";
+  let lastT=performance.now(),lastB=null,speed="";
+  const prog=(got,tot)=>{const now=performance.now();if(lastB==null)lastB=got;
+    if(now-lastT>1500){const bps=(got-lastB)/((now-lastT)/1000);speed=bps>0?`${MB(bps)}/s · about ${Math.max(1,Math.round((tot-got)/bps/60))} min left`:"";lastT=now;lastB=got}
+    $("#dlBar").style.width=(100*got/tot).toFixed(1)+"%";$("#dlText").textContent=`${GB(got)} of ${GB(tot)}`;$("#dlSpeed").textContent=speed};
+  let wake=null;try{wake=await navigator.wakeLock.request("screen")}catch(e){}
+  try{await Engine.download(prog,ac.signal);
+    $("#setup").classList.add("hidden");DL=null;startModel()}
+  catch(e){DL=null;$("#dlGo").classList.remove("hidden");$("#dlPause").classList.add("hidden");$("#dlSpeed").textContent="";
+    $("#dlGo").textContent="Resume download";
+    $("#dlNote").textContent=e.message==="paused"?"Paused. Tap Resume to carry on.":e.message}
+  finally{try{wake&&wake.release()}catch(e){}}
+};
+$("#dlPause").onclick=()=>{if(DL)DL.abort()};
+async function startModel(){
+  try{
+    setStage("Loading the sound model…");banner("Loading the sound model… This takes up to a minute each time you open the app. You can browse Lessons meanwhile.");
+    await Engine.load(setStage);
+    S.ready=true;$("#banner").classList.add("hidden");
+    if(S.tab==="practice"&&!REC&&!BUSY)renderPractice();
+  }catch(e){console.error(e);const msg=String(e&&e.message||e);
+    banner(/memory|alloc|out of|RangeError|Aborted/i.test(msg)
+      ?"<b>Your phone ran out of memory loading the sound model.</b> Close other apps (especially games and camera), then reopen Accent Coach. The full-accuracy model needs about 2–3 GB of free memory while it starts. ("+esc(msg)+")"
+      :"<b>The sound model couldn't start.</b> "+esc(msg)+". Close and reopen the app; if it keeps happening, remove and re-download the model from the Lessons tab.");
+    setStage("The sound model couldn't start. See the message at the top.")}
+}
+(async()=>{let loc={attempts:[],custom:[]};
+  try{loc=JSON.parse(localStorage.getItem(LSK)||"null")||loc}catch(e){}
+  S.attempts=(loc.attempts||[]).sort((a,b)=>a.t-b.t);S.custom=(loc.custom||[]).slice(0,50);
+  setStage("Getting ready…");
+  try{await Engine.loadDict()}catch(e){}
+  setTab("practice");
+  if(!window.ort){banner("<b>Couldn't load the app's speech engine.</b> Connect to the internet once and reopen the app.");return}
+  if(await Engine.isDownloaded())startModel();else showSetup();
+  if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+})();}
+</script>
+</body>
+</html>
